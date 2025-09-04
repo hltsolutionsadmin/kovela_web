@@ -1,0 +1,116 @@
+<div class="flex h-screen bg-[#fdf7f2] overflow-hidden">
+  <!-- Sidebar -->
+  <aside
+    class="bg-gradient-to-b from-[#4a0f0f] to-[#7b0f1d] text-white flex-shrink-0
+           transition-all duration-300 ease-in-out
+           fixed inset-y-0 left-0 z-50 transform -translate-x-full w-64
+           lg:static lg:transform-none lg:h-auto"
+    [ngClass]="{
+      'translate-x-0': isSidebarOpen,
+      'lg:w-64': isSidebarOpen,     
+      'lg:w-0 lg:overflow-hidden': !isSidebarOpen 
+    }"
+  >
+    <!-- Content inside sidebar, only visible if sidebar has width -->
+    <div *ngIf="isSidebarOpen" class="flex flex-col h-full">
+      <!-- Logo + Title -->
+      <div
+        class="flex items-center gap-2 p-4 text-xl font-bold border-b border-gray-700"
+      >
+        <span class="text-3xl">🕉</span> Jai Durga
+      </div>
+
+      <!-- Nav Links -->
+      <nav class="flex-1 mt-4">
+        <ul>
+          <li>
+            <a
+              routerLink="/layout/layoutHome"
+              class="flex items-center gap-3 px-4 py-3 hover:bg-[#9b1c31] rounded-md transition-colors duration-200"
+              routerLinkActive="bg-[#9b1c31]"
+            >
+              <i class="fa fa-home"></i> Dashboard
+            </a>
+          </li>
+          <li>
+            <a
+              href="#"
+              class="flex items-center gap-3 px-4 py-3 hover:bg-[#9b1c31] rounded-md transition-colors duration-200"
+            >
+              <i class="fa fa-ticket"></i> Puja Tickets
+            </a>
+          </li>
+          <li>
+            <a
+              routerLink="/layoutHome/face-check"
+              class="flex items-center gap-3 px-4 py-3 hover:bg-[#9b1c31] rounded-md transition-colors duration-200"
+              routerLinkActive="bg-[#9b1c31]"
+            >
+              <i class="fa fa-cog"></i> Enroll Users
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Footer User Info -->
+      <div
+        class="p-4 border-t border-gray-700 flex items-center gap-3"
+      >
+        <img src="https://i.pravatar.cc/40" class="w-10 h-10 rounded-full" alt="User Avatar" />
+        <div>
+          <p class="font-semibold">Pandit Sharma</p>
+          <p class="text-sm">Admin</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Overlay Backdrop -->
+  <div *ngIf="isSidebarOpen && !isDesktopView" class="fixed inset-0 bg-black bg-opacity-50 z-40" (click)="toggleSidebar()"></div>
+
+  <!-- Right Side: Header + Main Content -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <!-- Top Navbar -->
+    <header class="flex items-center justify-between bg-white px-4 py-3 shadow lg:px-6 lg:py-4" style="padding-left: 0px;">
+      <div class="flex items-center gap-4">
+        <!-- Hamburger Button - Always visible -->
+        <button
+          style="border-radius: 0px 20px 20px 0px;"
+          class="bg-gradient-to-b from-[#4a0f0f] to-[#7b0f1d] text-white p-2 rounded-md"
+          (click)="toggleSidebar()"
+        >
+          <i class="fa fa-bars"></i>
+        </button>
+        <h1 class="text-xl font-semibold">Puja Ticket Management</h1>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="relative hidden sm:block"> <!-- Search input visible on sm screens and up -->
+          <input
+            type="text"
+            placeholder="Search puja..."
+            class="border rounded-md pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#7b0f1d] focus:border-transparent"
+          />
+          <i class="fa fa-search absolute left-3 top-2.5 text-gray-500"></i>
+        </div>
+        <div class="rounded-full p-2" style="background: rgba(245, 239, 229, 1);">
+          <i
+            class="fa fa-bell text-lg"
+            style="color: rgba(105, 8, 28, 1);"
+          ></i>
+        </div>
+        <div class="rounded-full p-2" style="background: rgba(245, 239, 229, 1);">
+          <i
+            class="fa fa-question-circle text-lg"
+            style="color: rgba(105, 8, 28, 1);"
+          ></i>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Content -->
+    <main class="flex-1 overflow-y-auto">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,97 @@
+<div class="container">
+  <div class="controls">
+    <label class="flex items-center gap-4">
+      Camera:
+      <select [(ngModel)]="selectedDeviceId">
+        <option *ngFor="let cam of cameras" [value]="cam.deviceId">{{ cam.label || 'Camera' }}</option>
+      </select>
+    </label>
+    <button (click)="openCamera()"><i class="fa-solid fa-camera-retro my-camera-icon"></i></button>
+  </div>
+
+  <div class="status" [class.error]="status==='no-camera'">{{ messageSnackbar }}</div>
+
+  <div class="preview-container">
+    <div class="preview-area" style="position: relative;">
+      <video #video playsinline muted></video>
+      <canvas #canvas style="display: none;"></canvas>
+      <canvas #overlayCanvas style="position: absolute; top: 0; left: 0;"></canvas>
+    </div>
+
+    <div class="card sm:max-w-none" style="padding: 1rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border-radius: 0.5rem; background-color: #ffffff;">
+      <ng-container *ngIf="showGuidelines">
+        <p class="card-title">Capture Guidelines</p>
+        <ul class="tick-list" style="display: flex; flex-direction: column; gap: .6rem;">
+          <li>Please make sure that lighting is good.</li>
+          <li>Click on the face you want to capture.</li>
+          <li>Ensure the selected face is clear and visible.</li>
+          <li>Avoid backgrounds with distracting objects.</li>
+        </ul>
+        <a (click)="toggleView()" class="action-link" style="cursor: pointer; color: #007bff; text-decoration: underline; margin-top: 1rem; display: block; text-align: center;">Terms and Conditions</a>
+      </ng-container>
+
+      <ng-container *ngIf="!showGuidelines">
+        <p class="card-title">Terms and Conditions</p>
+        <div class="terms-content">
+          <p style="margin-bottom: 0.5rem;">
+            By using this service, you agree to our terms. We <strong>do not store raw images</strong> of your face. Instead, we generate a unique <strong>Base64 string</strong> from the captured image to create a unique facial ID for validation and to prevent duplicate enrollments.
+          </p>
+          <p>
+            We also collect your name and phone number to keep you informed about new features and important service updates. Your privacy is important to us.
+          </p>
+        </div>
+        <a (click)="toggleView()" class="action-link" style="cursor: pointer; color: #007bff; text-decoration: underline; margin-top: 1rem; display: block; text-align: center;">Capture Guidelines</a>
+      </ng-container>
+
+      <div class="go-corner">
+        <div class="go-arrow">→</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" *ngIf="status==='ready' || status==='checking' || status==='preview'">
+    <button (click)="captureAndCheck()" [disabled]="status==='checking' || status==='preview' || !selectedFace">
+      {{ (status==='checking') ? 'Processing...' : 'Capture & Check' }}
+    </button>
+    <button (click)="enroll()" *ngIf="result.type === 'new'">Enroll</button>
+    <button (click)="onOkay()" *ngIf="result.type === 'existing'" class="secondary">Okay</button>
+  </div>
+
+  <div class="result" *ngIf="result.type">
+    <ng-container *ngIf="result.type==='existing'; else newTpl">
+      <h3>✅ User already exists</h3>
+      <p>Distance: {{ result.distance }}</p>
+      <div *ngIf="result.thumbnails?.length">
+        <h4>Similar Matches:</h4>
+        <div class="similar-grid">
+          <img *ngFor="let img of result.thumbnails" [src]="img" alt="similar match" style="max-width: 120px; margin: 0.5rem;" />
+        </div>
+      </div>
+    </ng-container>
+    <ng-template #newTpl>
+      <h3>🆕 New user</h3>
+      <p>Click “Enroll” to store this face.</p>
+    </ng-template>
+  </div>
+
+  <div class="modal" *ngIf="showUserDetailsPopup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="modal-content" style="background: white; padding: 2rem; border-radius: 0.5rem; max-width: 400px; width: 100%; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);">
+      <h3>Enter Your Details</h3>
+      <p>Please provide your name and phone number (optional).</p>
+      <form>
+        <div style="margin-bottom: 1rem;">
+          <label for="name">Name:</label>
+          <input type="text" id="name" [(ngModel)]="userDetails.name" name="name" placeholder="Enter your name" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem;">
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label for="phoneNumber">Phone Number:</label>
+          <input type="tel" id="phoneNumber" [(ngModel)]="userDetails.phoneNumber" name="phoneNumber" placeholder="Enter your phone number" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem;">
+        </div>
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+          <button type="button" (click)="skipUserDetails()" style="padding: 0.5rem 1rem; background: #ccc; border: none; border-radius: 0.25rem; cursor: pointer;">Skip</button>
+          <button type="button" (click)="saveUserDetails()" style="padding: 0.5rem 1rem; background: #007bff; color: white; border: none; border-radius: 0.25rem; cursor: pointer;">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
