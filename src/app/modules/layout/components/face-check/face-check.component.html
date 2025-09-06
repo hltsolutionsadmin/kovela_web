@@ -1,15 +1,19 @@
 <div class="container">
-  <div class="controls">
-    <label class="flex items-center gap-4">
+  <div class="status-message-bar flex">
+    <p [ngClass]="{'error': status === 'no-camera'}" id="messageSnackbar">{{ messageSnackbar }}</p>
+    <div class="controls">
+    <label class="flex items-center gap-4" *ngIf="cameras.length > 1">
       Camera:
-      <select [(ngModel)]="selectedDeviceId">
+      <select [(ngModel)]="selectedDeviceId" (change)="onCameraChange()">
         <option *ngFor="let cam of cameras" [value]="cam.deviceId">{{ cam.label || 'Camera' }}</option>
       </select>
     </label>
-    <button (click)="openCamera()"><i class="fa-solid fa-camera-retro my-camera-icon"></i></button>
-  </div>
 
-  <div class="status" [class.error]="status==='no-camera'">{{ messageSnackbar }}</div>
+    <button (click)="openCamera()" [disabled]="status === 'ready' || status === 'checking'">
+      <i class="fa-solid fa-camera-retro my-camera-icon"></i>
+    </button>
+  </div>
+  </div>
 
   <div class="preview-container">
     <div class="preview-area" style="position: relative;">
@@ -18,7 +22,7 @@
       <canvas #overlayCanvas style="position: absolute; top: 0; left: 0;"></canvas>
     </div>
 
-    <div class="card sm:max-w-none" style="padding: 1rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); border-radius: 0.5rem; background-color: #ffffff;">
+     <div class="card sm:max-w-none">
       <ng-container *ngIf="showGuidelines">
         <p class="card-title">Capture Guidelines</p>
         <ul class="tick-list" style="display: flex; flex-direction: column; gap: .6rem;">
@@ -48,17 +52,17 @@
       </div>
     </div>
   </div>
-
-  <div class="actions" *ngIf="status==='ready' || status==='checking' || status==='preview'">
-    <button (click)="captureAndCheck()" [disabled]="status==='checking' || status==='preview' || !selectedFace">
-      {{ (status==='checking') ? 'Processing...' : 'Capture & Check' }}
-    </button>
-    <button (click)="enroll()" *ngIf="result.type === 'new'">Enroll</button>
-    <button (click)="onOkay()" *ngIf="result.type === 'existing'" class="secondary">Okay</button>
-  </div>
+      <div class="actions flex gap-4">
+      <button (click)="captureAndCheck()" [disabled]="!selectedFace || status !== 'ready'">
+        Capture & Check
+      </button>
+      <button (click)="enroll()" *ngIf="result.type === 'new'">Enroll</button>
+      <button (click)="onOkay()" *ngIf="result.type === 'existing'" class="secondary">Okay</button>
+      <button (click)="stopStream()" [disabled]="!stream">Stop Camera</button>
+    </div>
 
   <div class="result" *ngIf="result.type">
-    <ng-container *ngIf="result.type==='existing'; else newTpl">
+    <ng-container *ngIf="result.type === 'existing'; else newTpl">
       <h3>✅ User already exists</h3>
       <p>Distance: {{ result.distance }}</p>
       <div *ngIf="result.thumbnails?.length">
